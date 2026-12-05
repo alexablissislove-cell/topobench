@@ -20,8 +20,13 @@ Helps design and review agentic mutation contracts: TCT-S vs TCT-C, dependency c
 
 ```bash
 npx @grok/agent-sdk@0.7.7 validate --dir .
+npm run proof   # credential-free tool-output gates (no model spend)
+npx @grok/agent-sdk@0.7.7 eval --dir . --list --json
+npx @grok/agent-sdk@0.7.7 eval --dir . --tag smoke --json   # needs Cursor credential
 npx @grok/agent-sdk@0.7.7 tool call compare_profiles --dir . --input '{}' --json
 npx @grok/agent-sdk@0.7.7 dev --dir .
 ```
+
+Evals gate on **tool output proof** (admit/REJECT, DepCovered `ok:false`, mechanism `B`, anomaly kind, profile ids, related-work lens), not just that a tool was called.
 
 This is an educational / design-review assistant, not a production PostgreSQL admission gate.
