@@ -404,6 +404,282 @@ export function simulateAdmission(scenario: AdmissionScenario): {
   };
 }
 
+/**
+ * Strengthened SEAL / COMPLETE⁺ law (StrongSealComplete).
+ * Weak SealOK ∧ EffectDigestOK is necessary but not sufficient for completion.
+ *
+ * COMPLETE⁺(X_i) ⇔ StrongSealComplete(X_i)
+ *   := SealDigestOK⁺ ∧ WitnessedDepOK ∧ AuthorizedExact⁺
+ *      ∧ TemporalOK⁺ ∧ SemanticOK⁺ ∧ CurrentOKAll ∧ ReceiptOK
+ */
+export type CompletePlusScenario = {
+  sealOk: boolean;
+  effectDigestOk: boolean;
+  sealedEvidence: boolean;
+  mediatorSigVerify: boolean;
+  mediatorCoversDigests: boolean;
+  depCovered: boolean;
+  everyDepHasAuthWitness: boolean;
+  closingGatesWitnessed: boolean;
+  planOutranksGates: boolean;
+  gatesDoNotRewritePlan: boolean;
+  depGraphIsDag: boolean;
+  authorizedExactDomain: boolean;
+  everyGrantPPass: boolean;
+  everyGrantTctBound: boolean;
+  producerAuthoritySeparated: boolean;
+  holdIntervalInsideBounds: boolean;
+  mechanismThroughHoldInterval: boolean;
+  coordinationSafeOnInterval: boolean;
+  temporalPPassOnInterval: boolean;
+  receiptDeadlineConsistent: boolean;
+  preMuHolds: boolean;
+  preservesEffectiveProfile: boolean;
+  objectiveBound: boolean;
+  roundTripCanonSame: boolean;
+  semanticPPass: boolean;
+  currentOkAll: boolean;
+  atomicCurrentAtCommit: boolean;
+  durableReceipt: boolean;
+  receiptBindsSealAndStates: boolean;
+  observedEffectWithoutReceipt: boolean;
+  activateRequested: boolean;
+};
+
+export type CompletePlusConjunct =
+  | "SealDigestOK+"
+  | "WitnessedDepOK"
+  | "AuthorizedExact+"
+  | "TemporalOK+"
+  | "SemanticOK+"
+  | "CurrentOKAll"
+  | "ReceiptOK";
+
+export const COMPLETE_PLUS_LAW = {
+  name: "COMPLETE+ / StrongSealComplete",
+  equivalence: "COMPLETE+(X_i) ⇔ StrongSealComplete(X_i)",
+  weakInsufficient: "SealOK(X) ∧ EffectDigestOK(X) alone is not COMPLETE+",
+  conjuncts: [
+    {
+      id: "SealDigestOK+" as const,
+      means:
+        "SealOK ∧ EffectDigestOK ∧ sealedEvidence(P) ∧ Verify_M(ζ) ∧ Covers(ζ, h_i, O, P, Π_obs, RT); h_i = H(canon(X_i,O,P,Π_obs,RT,sealEpoch,domain,nonce_i))",
+    },
+    {
+      id: "WitnessedDepOK" as const,
+      means:
+        "DepCovered ∧ ∀e∈J_obs ∃w AuthWit attesting (e,h_i,ζ) ∧ closing gates need supporting witnesses bound to P ∧ (P ≻ G_i) ∧ gates ↛ rewrite P ∧ IsDAG(G_dep)",
+    },
+    {
+      id: "AuthorizedExact+" as const,
+      means:
+        "dom(Γ_X)=ord(Q_X^B) ∧ ∀j PPass_Az ∧ TCTBound(grant,j,P,h_i,ζ) ∧ Producer(p_j) ≠ AuthorityGrant(p_j)",
+    },
+    {
+      id: "TemporalOK+" as const,
+      means:
+        "[s,d] ⊆ [t_min,t_max] ∧ ∀τ∈[s,d] MechanismThroughD ∧ coordinationSafe ∧ PPass_T ∧ d ≤ d_i ≤ t_max",
+    },
+    {
+      id: "SemanticOK+" as const,
+      means:
+        "Pre_μ(σ_s⁻) ∧ Preserves_Πeff(μ,σ_s⁻) ∧ ObjectiveBound(O,P) ∧ sameq(P_0,P_1) round-trip canon ∧ PPass_V ∧ PPass_En",
+    },
+    {
+      id: "CurrentOKAll" as const,
+      means:
+        "∀a∈Q_X^B∪G_i Run(a,t) ⇒ RegistryOK ∧ PlanCurrent ∧ ProfileCurrent ∧ ExecAllowed; revoke/diverge ⇒ ¬Run; AtomicCheckCommit at co-commit",
+    },
+    {
+      id: "ReceiptOK" as const,
+      means:
+        "DurableReceipt_D(ρ_i,d_i) ∧ Binds(ρ_i,h_i,ζ,σ_s⁻,σ_d,result); Activate ⇒ ReceiptOK; ObservedEffect ∧ ¬ReceiptOK ⇒ ¬COMPLETE+",
+    },
+  ],
+  activationRule: "Activate(X_i) ⇒ ReceiptOK(X_i)",
+  safety:
+    "□(COMPLETE+(X_i) ⇒ SealDigestOK+ ∧ WitnessedDepOK ∧ AuthorizedExact+ ∧ TemporalOK+ ∧ SemanticOK+ ∧ CurrentOKAll ∧ ReceiptOK)",
+  conditionalLiveness:
+    "□(CoreOK ∧ Submitted(ρ_i) ∧ Fair(D_Xi) ∧ NoRevocation_[s,d_i] ⇒ ◇_≤d_i COMPLETE+(X_i))",
+} as const;
+
+export function explainCompletePlusLaw() {
+  return {
+    ...COMPLETE_PLUS_LAW,
+    formula:
+      "COMPLETE+(X_i) ⇔ SealDigestOK+ ∧ WitnessedDepOK ∧ AuthorizedExact+ ∧ TemporalOK+ ∧ SemanticOK+ ∧ CurrentOKAll ∧ DurableReceipt_D(ρ_i,d_i)",
+    note:
+      "Educational design-review encoding of the strengthened SEAL/COMPLETE law; not a cryptographic verifier.",
+  };
+}
+
+export function simulateCompletePlus(scenario: CompletePlusScenario): {
+  completePlus: boolean;
+  verdict: "COMPLETE+" | "REJECT";
+  failedConjuncts: CompletePlusConjunct[];
+  failedAtoms: string[];
+  activationAllowed: boolean;
+  notes: string[];
+} {
+  const failedAtoms: string[] = [];
+  const failedConjuncts: CompletePlusConjunct[] = [];
+
+  const sealAtoms: Array<[boolean, string]> = [
+    [scenario.sealOk, "SealOK(X_i)"],
+    [scenario.effectDigestOk, "EffectDigestOK(X_i)"],
+    [scenario.sealedEvidence, "sealedEvidence(P)"],
+    [scenario.mediatorSigVerify, "Verify_M(ζ)"],
+    [scenario.mediatorCoversDigests, "Covers(ζ, h_i, O, P, Π_obs, RT)"],
+  ];
+  for (const [ok, name] of sealAtoms) if (!ok) failedAtoms.push(name);
+  if (sealAtoms.some(([ok]) => !ok)) failedConjuncts.push("SealDigestOK+");
+
+  const witAtoms: Array<[boolean, string]> = [
+    [scenario.depCovered, "DepCovered(J_obs, Q_X)"],
+    [scenario.everyDepHasAuthWitness, "∀e∈J_obs ∃w AuthWit(w)∧attests(w,e,h_i,ζ)"],
+    [
+      scenario.closingGatesWitnessed,
+      "closing gates supported by AuthWit bound to P,h_i,ζ",
+    ],
+    [scenario.planOutranksGates, "P ≻ G_i (plan outranks gates)"],
+    [scenario.gatesDoNotRewritePlan, "G_i ↛ P (gates do not rewrite plan)"],
+    [scenario.depGraphIsDag, "IsDAG(G_dep)"],
+  ];
+  for (const [ok, name] of witAtoms) if (!ok) failedAtoms.push(name);
+  if (witAtoms.some(([ok]) => !ok)) failedConjuncts.push("WitnessedDepOK");
+
+  const authAtoms: Array<[boolean, string]> = [
+    [scenario.authorizedExactDomain, "dom(Γ_X) = ord(Q_X^B)"],
+    [scenario.everyGrantPPass, "∀j PPass_Az(Γ_X(j))"],
+    [scenario.everyGrantTctBound, "∀j TCTBound(Γ_X(j), j, P, h_i, ζ)"],
+    [
+      scenario.producerAuthoritySeparated,
+      "∀j Producer(p_j) ≠ AuthorityGrant(p_j)",
+    ],
+  ];
+  for (const [ok, name] of authAtoms) if (!ok) failedAtoms.push(name);
+  if (authAtoms.some(([ok]) => !ok)) failedConjuncts.push("AuthorizedExact+");
+
+  const temporalAtoms: Array<[boolean, string]> = [
+    [scenario.holdIntervalInsideBounds, "[s,d] ⊆ [t_min,t_max]"],
+    [
+      scenario.mechanismThroughHoldInterval,
+      "∀τ∈[s,d] MechanismThroughD(μ,τ)",
+    ],
+    [scenario.coordinationSafeOnInterval, "∀τ∈[s,d] coordinationSafe(c,τ)"],
+    [scenario.temporalPPassOnInterval, "∀τ∈[s,d] PPass_T(τ)"],
+    [scenario.receiptDeadlineConsistent, "d ≤ d_i ≤ t_max"],
+  ];
+  for (const [ok, name] of temporalAtoms) if (!ok) failedAtoms.push(name);
+  if (temporalAtoms.some(([ok]) => !ok)) failedConjuncts.push("TemporalOK+");
+
+  const semanticAtoms: Array<[boolean, string]> = [
+    [scenario.preMuHolds, "Pre_μ(σ_s⁻)"],
+    [scenario.preservesEffectiveProfile, "Preserves_Πeff(μ,σ_s⁻)"],
+    [scenario.objectiveBound, "ObjectiveBound(O,P)"],
+    [scenario.roundTripCanonSame, "H := sameq(P_0,P_1) round-trip canon"],
+    [scenario.semanticPPass, "PPass_V ∧ PPass_En"],
+  ];
+  for (const [ok, name] of semanticAtoms) if (!ok) failedAtoms.push(name);
+  if (semanticAtoms.some(([ok]) => !ok)) failedConjuncts.push("SemanticOK+");
+
+  const currentAtoms: Array<[boolean, string]> = [
+    [
+      scenario.currentOkAll,
+      "CurrentOKAll: RegistryOK ∧ PlanCurrent ∧ ProfileCurrent ∧ ExecAllowed",
+    ],
+    [
+      scenario.atomicCurrentAtCommit,
+      "AtomicCheckCommit_D(CurrentOKAll, ρ_i)",
+    ],
+  ];
+  for (const [ok, name] of currentAtoms) if (!ok) failedAtoms.push(name);
+  if (currentAtoms.some(([ok]) => !ok)) failedConjuncts.push("CurrentOKAll");
+
+  const receiptAtoms: Array<[boolean, string]> = [
+    [scenario.durableReceipt, "DurableReceipt_D(ρ_i, d_i)"],
+    [
+      scenario.receiptBindsSealAndStates,
+      "Binds(ρ_i, h_i, ζ, σ_s⁻, σ_d, result)",
+    ],
+  ];
+  for (const [ok, name] of receiptAtoms) if (!ok) failedAtoms.push(name);
+  if (receiptAtoms.some(([ok]) => !ok)) failedConjuncts.push("ReceiptOK");
+
+  if (scenario.observedEffectWithoutReceipt) {
+    failedAtoms.push(
+      "ObservedEffect ∧ ¬ReceiptOK ⇒ ¬COMPLETE+ (observation is not completion)",
+    );
+    if (!failedConjuncts.includes("ReceiptOK")) {
+      failedConjuncts.push("ReceiptOK");
+    }
+  }
+
+  const completePlus = failedConjuncts.length === 0;
+  const activationAllowed =
+    completePlus && scenario.activateRequested && scenario.durableReceipt;
+
+  const notes: string[] = [
+    "Weak SealOK ∧ EffectDigestOK is necessary but not Sufficient for COMPLETE+.",
+    "Gates cannot close on bare booleans; AuthWit witnesses are mandatory.",
+    "Activate(X_i) ⇒ ReceiptOK(X_i); durable co-commit receipt binds h_i, ζ, and states.",
+  ];
+  if (scenario.activateRequested && !scenario.durableReceipt) {
+    notes.push("Activation blocked: no durable co-commit receipt ρ_i.");
+  }
+  if (!completePlus) {
+    notes.push("Fail closed; reseal with canonical digests h_i under mediator ζ.");
+  }
+
+  return {
+    completePlus,
+    verdict: completePlus ? "COMPLETE+" : "REJECT",
+    failedConjuncts,
+    failedAtoms,
+    activationAllowed,
+    notes,
+  };
+}
+
+export function allCompletePlusFlagsTrue(
+  overrides: Partial<CompletePlusScenario> = {},
+): CompletePlusScenario {
+  return {
+    sealOk: true,
+    effectDigestOk: true,
+    sealedEvidence: true,
+    mediatorSigVerify: true,
+    mediatorCoversDigests: true,
+    depCovered: true,
+    everyDepHasAuthWitness: true,
+    closingGatesWitnessed: true,
+    planOutranksGates: true,
+    gatesDoNotRewritePlan: true,
+    depGraphIsDag: true,
+    authorizedExactDomain: true,
+    everyGrantPPass: true,
+    everyGrantTctBound: true,
+    producerAuthoritySeparated: true,
+    holdIntervalInsideBounds: true,
+    mechanismThroughHoldInterval: true,
+    coordinationSafeOnInterval: true,
+    temporalPPassOnInterval: true,
+    receiptDeadlineConsistent: true,
+    preMuHolds: true,
+    preservesEffectiveProfile: true,
+    objectiveBound: true,
+    roundTripCanonSame: true,
+    semanticPPass: true,
+    currentOkAll: true,
+    atomicCurrentAtCommit: true,
+    durableReceipt: true,
+    receiptBindsSealAndStates: true,
+    observedEffectWithoutReceipt: false,
+    activateRequested: false,
+    ...overrides,
+  };
+}
+
 export const FALSIFICATION_HISTORIES = [
   {
     id: 1,

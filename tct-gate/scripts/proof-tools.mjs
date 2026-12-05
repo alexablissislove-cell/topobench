@@ -152,6 +152,115 @@ const cases = [];
   });
 }
 
+const completePlusTrue = {
+  sealOk: true,
+  effectDigestOk: true,
+  sealedEvidence: true,
+  mediatorSigVerify: true,
+  mediatorCoversDigests: true,
+  depCovered: true,
+  everyDepHasAuthWitness: true,
+  closingGatesWitnessed: true,
+  planOutranksGates: true,
+  gatesDoNotRewritePlan: true,
+  depGraphIsDag: true,
+  authorizedExactDomain: true,
+  everyGrantPPass: true,
+  everyGrantTctBound: true,
+  producerAuthoritySeparated: true,
+  holdIntervalInsideBounds: true,
+  mechanismThroughHoldInterval: true,
+  coordinationSafeOnInterval: true,
+  temporalPPassOnInterval: true,
+  receiptDeadlineConsistent: true,
+  preMuHolds: true,
+  preservesEffectiveProfile: true,
+  objectiveBound: true,
+  roundTripCanonSame: true,
+  semanticPPass: true,
+  currentOkAll: true,
+  atomicCurrentAtCommit: true,
+  durableReceipt: true,
+  receiptBindsSealAndStates: true,
+  observedEffectWithoutReceipt: false,
+  activateRequested: false,
+};
+
+{
+  const o = toolCall("explain_complete_plus", { detail: "summary" });
+  assert(
+    /COMPLETE\+/.test(o.name ?? "") &&
+      Array.isArray(o.conjunctIds) &&
+      o.conjunctIds.includes("SealDigestOK+") &&
+      o.conjunctIds.includes("ReceiptOK"),
+    "explain_complete_plus summary",
+  );
+  cases.push({
+    id: "complete_plus.explain",
+    ok: true,
+    proof: { name: o.name, conjunctIds: o.conjunctIds },
+  });
+}
+
+{
+  const o = toolCall("simulate_complete_plus", {
+    ...completePlusTrue,
+    durableReceipt: false,
+    receiptBindsSealAndStates: false,
+    observedEffectWithoutReceipt: true,
+  });
+  assert(
+    o.completePlus === false &&
+      o.verdict === "REJECT" &&
+      (o.failedConjuncts ?? []).includes("ReceiptOK"),
+    "COMPLETE+ rejects ObservedEffect without receipt",
+  );
+  cases.push({
+    id: "complete_plus.reject.observed_without_receipt",
+    ok: true,
+    proof: {
+      verdict: o.verdict,
+      failedConjuncts: o.failedConjuncts,
+    },
+  });
+}
+
+{
+  const o = toolCall("simulate_complete_plus", completePlusTrue);
+  assert(
+    o.completePlus === true && o.verdict === "COMPLETE+",
+    "COMPLETE+ passes when StrongSealComplete holds",
+  );
+  cases.push({
+    id: "complete_plus.pass",
+    ok: true,
+    proof: { verdict: o.verdict, failedConjuncts: o.failedConjuncts },
+  });
+}
+
+{
+  const o = toolCall("simulate_complete_plus", {
+    ...completePlusTrue,
+    sealOk: true,
+    effectDigestOk: true,
+    mediatorSigVerify: false,
+  });
+  assert(
+    o.completePlus === false &&
+      (o.failedConjuncts ?? []).includes("SealDigestOK+"),
+    "SealOK∧EffectDigestOK without ζ verify is not COMPLETE+",
+  );
+  cases.push({
+    id: "complete_plus.reject.weak_seal_insufficient",
+    ok: true,
+    proof: {
+      verdict: o.verdict,
+      failedConjuncts: o.failedConjuncts,
+      failedAtoms: o.failedAtoms,
+    },
+  });
+}
+
 console.log(
   JSON.stringify(
     {

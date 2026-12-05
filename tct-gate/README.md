@@ -13,6 +13,8 @@ Helps design and review agentic mutation contracts: TCT-S vs TCT-C, dependency c
 | `check_dep_covered` | Structural `DepCovered(J_obs, Q_X)` |
 | `recommend_mechanism` | Mechanism A/B/C/D (or reject) |
 | `simulate_admission` | Admit_S / Admit_C from scenario flags |
+| `explain_complete_plus` | COMPLETE⁺ / StrongSealComplete law |
+| `simulate_complete_plus` | COMPLETE⁺ scenario (not weak SealOK alone) |
 | `list_core_histories` | RQ1 Table 1 core histories |
 | `compare_related_work` | TCT vs EMILIA / Proof-or-Stop / PoE / GATE / Sophia / VALP / Architects of Intent / Algebraic Governed Execution / ASI Lean |
 
