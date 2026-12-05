@@ -1,0 +1,20 @@
+{
+  "name": "tct-gate",
+  "private": true,
+  "type": "module",
+  "description": "TCT Gate: Cognitive Serializability domain assistant (TCT-S / TCT-C)",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "agent-sdk dev",
+    "proof": "node scripts/proof-tools.mjs",
+    "eval:list": "agent-sdk eval --dir . --list --json"
+  },
+  "dependencies": {
+    "@grok/agent-sdk": "^0.7.7",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "6.0.3"
+  }
+}
