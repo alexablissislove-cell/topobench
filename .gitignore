@@ -17,6 +17,9 @@ eggs/
 .eggs/
 .vscode/
 lib/
+# Keep Agent SDK shared modules under tct-gate (not Python packaging lib/)
+!tct-gate/bot/lib/
+!tct-gate/bot/lib/**
 logs/
 lib64/
 parts/
