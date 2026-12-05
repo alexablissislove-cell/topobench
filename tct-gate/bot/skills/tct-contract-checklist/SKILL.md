@@ -1,0 +1,50 @@
+---
+name: tct-contract-checklist
+description: >-
+  Walk a sealed cognitive transaction through the TCT lifecycle checklist:
+  capture, resolve/seal, guard-first admit, mechanisms A–D, receipt, belief gate.
+---
+
+# TCT contract checklist
+
+Use this when the user wants to review whether an agentic mutation path can meet TCT-S or TCT-C.
+
+## 1. Capture
+
+- [ ] Trusted mediation only: reasoner sees `I_J`, `K_J`, `View(J_obs)`, `Π_obs`.
+- [ ] Every exposed operational value has a token in `J_obs`.
+- [ ] “Current artifact” responses produce **both** content and selection tokens.
+- [ ] `J_A_obs` holds observations only — no grant requests.
+
+## 2. Resolve and seal
+
+- [ ] Registry derives mandatory `Q_X^mand`; optional items only strengthen.
+- [ ] `DepCovered(J_obs, Q_X)` holds before seal.
+- [ ] Envelope binds `m_X`, `R_X`, `h_Atoms,X`, `r_Π,o`, `Π+`, `Q_X`, `D_X`, effect digest.
+- [ ] Permanent `IdBind(id, h_X)`; `Γ_X` is **not** in the sealed payload.
+
+## 3. Guard-first admit
+
+- [ ] Complete non-ID guards acquired before protected reads.
+- [ ] Unique `(id, h_X)` insertion realizes `g_id`.
+- [ ] Under guards: resolve `Π_commit`, verify `ExecAllowed`, assemble grants/witnesses.
+- [ ] `PlanCurrent` and `ProfileCurrent` exact; else abort and reseal.
+
+## 4. Validate
+
+**TCT-S:** `Π_commit = Π_obs` and `Faithful(δ)` for every `δ ∈ J_obs`.
+
+**TCT-C:** joint `Compatible_X` over the simultaneous protected current vector (not per-token conjunction without a decomposition certificate).
+
+## 5. Commit and reconcile
+
+- [ ] Effect + receipt + grant-finalization outbox reach `d_i` in sealed `D_X` atomically.
+- [ ] Idempotent finalize Reserved → Consumed.
+- [ ] Belief activation only after durable receipt (no premature `ΔB`).
+
+## Tool follow-ups
+
+- Gaps in dependency discharge → `check_dep_covered`.
+- Fence choice → `recommend_mechanism`.
+- Scenario verdict → `simulate_admission`.
+- Anomaly naming → `classify_anomaly`.
