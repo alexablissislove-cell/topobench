@@ -441,3 +441,444 @@ export const FALSIFICATION_HISTORIES = [
     expected: "S rejects drift; C admits iff 60+45≤80 jointly",
   },
 ] as const;
+
+export type RelatedSystemId =
+  | "tct"
+  | "emilia"
+  | "proof_or_stop"
+  | "poe"
+  | "gate_framework"
+  | "sophia_envelope"
+  | "valp"
+  | "architects_of_intent"
+  | "algebraic_governed_execution"
+  | "asi_lean_envelope";
+
+export type RelatedSystemProfile = {
+  name: string;
+  citation: string;
+  unitOfControl: string;
+  primaryQuestion: string;
+  bindsAuthorization: boolean;
+  bindsEffect: boolean;
+  bindsReplayOrReceipt: boolean;
+  fencesThroughDurability: boolean;
+  treatsAgentAsClaim: boolean;
+  distinctLifecycleStates: string[];
+  overlapsWithTct: string[];
+  differsFromTct: string[];
+};
+
+export type RelatedWorkLens =
+  | "authorization"
+  | "effect"
+  | "receipt"
+  | "vs_tct"
+  | "overview";
+
+export const RELATED_SYSTEMS: Record<RelatedSystemId, RelatedSystemProfile> = {
+  tct: {
+    name: "TCT (Cognitive Serializability)",
+    citation:
+      "He & Yu, When AI Agents Commit (arXiv:2609.20261), OpenKedge",
+    unitOfControl: "Sealed cognitive envelope + admit/commit gate",
+    primaryQuestion:
+      "Was there a common logical point where every mediated derivation premise and the durable effect were jointly valid?",
+    bindsAuthorization: true,
+    bindsEffect: true,
+    bindsReplayOrReceipt: true,
+    fencesThroughDurability: true,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "sealed",
+      "guarded",
+      "admitted (S or C)",
+      "durable receipt",
+      "belief reconcile",
+    ],
+    overlapsWithTct: ["self"],
+    differsFromTct: [],
+  },
+  emilia: {
+    name: "EMILIA Protocol",
+    citation:
+      "Schrock, draft-schrock-ep-architecture-03 (IETF individual I-D)",
+    unitOfControl:
+      "CAID + AEC + AEB for cross-domain consequential actions",
+    primaryQuestion:
+      "Can a later relying party verify identity, delegation, evidence satisfaction, local authorization, durable consumption, invocation, and outcome as separate facts?",
+    bindsAuthorization: true,
+    bindsEffect: true,
+    bindsReplayOrReceipt: true,
+    fencesThroughDurability: true,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "VERIFIED",
+      "MATCH",
+      "SATISFIED",
+      "AUTHORIZED",
+      "RESERVED/CONSUMED",
+      "INVOKED",
+      "EXECUTED/FAILED/INDETERMINATE",
+      "RECONCILED",
+    ],
+    overlapsWithTct: [
+      "Category collapse banned (valid signature ≠ authority)",
+      "Durable reserve/consume before provider entry",
+      "INDETERMINATE retained after uncertain outcomes",
+      "Receipt/outcome evidence distinct from authorization",
+    ],
+    differsFromTct: [
+      "Cross-domain delayed-review evidence architecture, not DBMS lock-point serializability",
+      "Does not define TCT-S Faithful derivation equality vs TCT-C joint Φ",
+      "Focus on portable relying-party evidence, not PostgreSQL guard-first 2PL",
+    ],
+  },
+  proof_or_stop: {
+    name: "Proof-or-Stop Lifecycle Control",
+    citation:
+      "Huang et al., Proof-or-Stop (arXiv:2607.14890), autonomous coding lifecycles",
+    unitOfControl: "Lifecycle claim → evidence → gate → phase transition",
+    primaryQuestion:
+      "May a coding-lifecycle claim (reviewed/tested/done) advance only on fresh tracked-source-state-bound evidence?",
+    bindsAuthorization: false,
+    bindsEffect: false,
+    bindsReplayOrReceipt: true,
+    fencesThroughDurability: false,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "claim",
+      "admissible evidence",
+      "advance",
+      "repair/degrade/escalate/stop",
+    ],
+    overlapsWithTct: [
+      "Agent output is a claim, not state",
+      "Self-report cannot satisfy a gate",
+      "Freshness binding defeats stale green status",
+    ],
+    differsFromTct: [
+      "Software lifecycle phases, not DB/evidence/policy/authority mutation fences",
+      "materialHash/headHash story binding rather than DepCovered + Mechanisms A–D",
+      "No Cognitive Serializability / effect-compatible profiles",
+    ],
+  },
+  poe: {
+    name: "Proof of Execution (PoE)",
+    citation:
+      "Rhodes & Kang, Proof of Execution (arXiv:2607.05397), AlphaBitCore",
+    unitOfControl: "PoE(C,T,R) over contract + ECES + replay context; EAC attestation",
+    primaryQuestion:
+      "Was each effectful step authorized under contract, path-compliant, deny-side null, history-integral, and replayable?",
+    bindsAuthorization: true,
+    bindsEffect: true,
+    bindsReplayOrReceipt: true,
+    fencesThroughDurability: true,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "contract",
+      "Gateway allow/deny",
+      "effect",
+      "sealed ECES",
+      "PoE=1 → EAC",
+    ],
+    overlapsWithTct: [
+      "Authorization ≠ effect ≠ outcome",
+      "Null effect on deny",
+      "Tamper-evident sealed history + receipts",
+      "Uncertain outcomes not silently executable",
+    ],
+    differsFromTct: [
+      "Runtime verification / PEM planes, not TCT lock-point cognitive serializability",
+      "Focus on planner containment via Gateway+Effector, not typed dependency tokens J_obs",
+      "Replay context R vs ESR belief reconciliation",
+    ],
+  },
+  gate_framework: {
+    name: "GATE Governance & Evidence Spec",
+    citation: "GATE Framework 1.1.1 governance and evidence specification",
+    unitOfControl: "Gate-state commits + operational evidence artifacts in VCS",
+    primaryQuestion:
+      "Is every governance claim backed by a sequenced, immutable sandbox/runtime evidence artifact?",
+    bindsAuthorization: true,
+    bindsEffect: false,
+    bindsReplayOrReceipt: true,
+    fencesThroughDurability: false,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "GATE-1/2/3 pass",
+      "rejection",
+      "override/break-glass",
+    ],
+    overlapsWithTct: [
+      "Evidence required for claims",
+      "Chain-of-custody / invalidation on contract change",
+      "Override path labeled, not silent",
+    ],
+    differsFromTct: [
+      "SDLC/governance mapping (ISO/SOC/AI Act), not agentic DBMS commit fences",
+      "Git-as-ledger evidence, not sealed Q_X grants through durability",
+    ],
+  },
+  sophia_envelope: {
+    name: "Sophia evidence envelopes & action gate",
+    citation: "state-layer.ai / Sophia evidence envelope action gate",
+    unitOfControl: "Immutable evidence envelope → admit/refuse → atomic outbox",
+    primaryQuestion:
+      "Can a consequential action be admitted only when claim, actor, authority, evidence, and delivered context are envelope-bound and independently verified?",
+    bindsAuthorization: true,
+    bindsEffect: true,
+    bindsReplayOrReceipt: true,
+    fencesThroughDurability: true,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "prepared draft",
+      "admitted/refused",
+      "outbox dispatch",
+      "independently verified terminal",
+    ],
+    overlapsWithTct: [
+      "Agent assertion ≠ proof",
+      "Authority never accepted from the agent",
+      "Atomic decision+outbox; refuse leaves no half-commit",
+      "Currency/contradiction updates without erasure",
+    ],
+    differsFromTct: [
+      "Product coordination/action gate, not formal TCT-S/TCT-C theorems",
+      "Nine named checks over product state, not DepCovered/Faithful/Φ",
+    ],
+  },
+  valp: {
+    name: "Visible Agent Loop Protocol (VALP)",
+    citation: "Visible-Agent-Loop-Protocol SPEC.md v0.2.0-draft",
+    unitOfControl: "Visible dispatch/receipt/evidence gates for multi-agent work",
+    primaryQuestion:
+      "When an agent claims done, what visible receipts and expected evidence make that claim trustworthy?",
+    bindsAuthorization: true,
+    bindsEffect: false,
+    bindsReplayOrReceipt: true,
+    fencesThroughDurability: false,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "intake",
+      "route",
+      "dispatch",
+      "execute",
+      "review",
+      "record",
+      "done/blocked",
+    ],
+    overlapsWithTct: [
+      "Runtime completed ≠ evidence gate satisfied",
+      "Receipts append-only; expected evidence required",
+      "Approval/high-risk stops explicit",
+    ],
+    differsFromTct: [
+      "Coordination/visibility protocol for multi-agent loops",
+      "Not a DB serializability + external-validity fence model",
+    ],
+  },
+  architects_of_intent: {
+    name: "Architects of Intent (Appendix C)",
+    citation: "architectsofintent.com Appendix C protocol and object model",
+    unitOfControl:
+      "Bound Mission → Activation → Run Record → terminal → Admission/Adoption",
+    primaryQuestion:
+      "How do artifact history, evidence, and authority stay separate through closure before consequence?",
+    bindsAuthorization: true,
+    bindsEffect: true,
+    bindsReplayOrReceipt: true,
+    fencesThroughDurability: false,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "proposal",
+      "binding",
+      "activation",
+      "run record",
+      "terminal",
+      "admission/adoption",
+    ],
+    overlapsWithTct: [
+      "Support/evidence ≠ external authority",
+      "complete ≠ admitted",
+      "Sealed history not reopened by later decisions",
+    ],
+    differsFromTct: [
+      "Mission/terrain authority model, not cognitive serializability of stochastic derivation",
+    ],
+  },
+  algebraic_governed_execution: {
+    name: "Algebraic Governed Execution",
+    citation:
+      "Draft / community notes on algebraic governed execution for agent side effects",
+    unitOfControl:
+      "Algebraic effect boundaries + governance predicates over permitted mutations",
+    primaryQuestion:
+      "Can every side effect be typed as a governed algebraic operation that is admitted only under an explicit policy algebra?",
+    bindsAuthorization: true,
+    bindsEffect: true,
+    bindsReplayOrReceipt: false,
+    fencesThroughDurability: false,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "declare effect",
+      "govern/admit",
+      "execute",
+      "observe",
+    ],
+    overlapsWithTct: [
+      "Effect is first-class and governed, not free-form tool I/O",
+      "Policy predicates sit outside the stochastic planner",
+    ],
+    differsFromTct: [
+      "Algebra/effect-system framing, not Faithful vs Φ profiles or Mechanisms A–D",
+      "Usually lacks durability-spanning grant discharge and DepCovered",
+    ],
+  },
+  asi_lean_envelope: {
+    name: "ASI Stack Lean envelope",
+    citation:
+      "ASI Stack Lean envelope / proof-carrying agent action drafts (community stack notes)",
+    unitOfControl:
+      "Lean-checked envelope binding claims, evidence refs, and permitted action",
+    primaryQuestion:
+      "Can a consequential agent action carry a machine-checkable Lean envelope that a gate verifies before commit?",
+    bindsAuthorization: true,
+    bindsEffect: true,
+    bindsReplayOrReceipt: true,
+    fencesThroughDurability: false,
+    treatsAgentAsClaim: true,
+    distinctLifecycleStates: [
+      "envelope construct",
+      "Lean check",
+      "gate accept/reject",
+      "act",
+    ],
+    overlapsWithTct: [
+      "Sealed envelope before consequence",
+      "Machine-checkable claims rather than free-text agent narration",
+    ],
+    differsFromTct: [
+      "Formal-methods / proof artifact focus, not DBMS lock-point Cognitive Serializability",
+      "Does not define TCT-S derivation equality vs TCT-C joint recertification",
+    ],
+  },
+};
+
+export type RelatedSystemView = {
+  id: RelatedSystemId;
+  name: string;
+  citation: string;
+  unitOfControl: string;
+  primaryQuestion: string;
+  bindsAuthorization?: boolean;
+  bindsEffect?: boolean;
+  bindsReplayOrReceipt?: boolean;
+  fencesThroughDurability?: boolean;
+  treatsAgentAsClaim?: boolean;
+  distinctLifecycleStates?: string[];
+  overlapsWithTct?: string[];
+  differsFromTct?: string[];
+  note?: string;
+};
+
+function projectRelatedSystem(
+  id: RelatedSystemId,
+  lens: RelatedWorkLens,
+): RelatedSystemView {
+  const s = RELATED_SYSTEMS[id];
+  const base: RelatedSystemView = {
+    id,
+    name: s.name,
+    citation: s.citation,
+    unitOfControl: s.unitOfControl,
+    primaryQuestion: s.primaryQuestion,
+  };
+
+  if (lens === "authorization") {
+    return {
+      ...base,
+      bindsAuthorization: s.bindsAuthorization,
+      treatsAgentAsClaim: s.treatsAgentAsClaim,
+      note: s.bindsAuthorization
+        ? "Separates agent claim from external authority / admission."
+        : "Primarily evidence/lifecycle gating; authorization binding is weak or out of scope.",
+    };
+  }
+  if (lens === "effect") {
+    return {
+      ...base,
+      bindsEffect: s.bindsEffect,
+      fencesThroughDurability: s.fencesThroughDurability,
+      note: s.bindsEffect
+        ? "Treats effect admission as distinct from planner narration."
+        : "Focuses on claims/evidence visibility more than effect fencing.",
+    };
+  }
+  if (lens === "receipt") {
+    return {
+      ...base,
+      bindsReplayOrReceipt: s.bindsReplayOrReceipt,
+      distinctLifecycleStates: [...s.distinctLifecycleStates],
+      note: s.bindsReplayOrReceipt
+        ? "Requires durable receipt/replay or append-only evidence after consequence."
+        : "Receipt/replay is not a primary control surface.",
+    };
+  }
+  if (lens === "vs_tct") {
+    return {
+      ...base,
+      overlapsWithTct: [...s.overlapsWithTct],
+      differsFromTct: [...s.differsFromTct],
+      treatsAgentAsClaim: s.treatsAgentAsClaim,
+      fencesThroughDurability: s.fencesThroughDurability,
+    };
+  }
+  return {
+    id,
+    name: s.name,
+    citation: s.citation,
+    unitOfControl: s.unitOfControl,
+    primaryQuestion: s.primaryQuestion,
+    bindsAuthorization: s.bindsAuthorization,
+    bindsEffect: s.bindsEffect,
+    bindsReplayOrReceipt: s.bindsReplayOrReceipt,
+    fencesThroughDurability: s.fencesThroughDurability,
+    treatsAgentAsClaim: s.treatsAgentAsClaim,
+    distinctLifecycleStates: [...s.distinctLifecycleStates],
+    overlapsWithTct: [...s.overlapsWithTct],
+    differsFromTct: [...s.differsFromTct],
+  };
+}
+
+export type RelatedWorkComparison = {
+  lens: RelatedWorkLens;
+  systems: RelatedSystemView[];
+  sharedPattern: string;
+  tctUnique: string;
+  compositionRule: string;
+  caution: string;
+};
+
+export function compareRelatedWork(input: {
+  systems?: RelatedSystemId[];
+  lens?: RelatedWorkLens;
+}): RelatedWorkComparison {
+  const lens: RelatedWorkLens = input.lens ?? "overview";
+  const ids = input.systems?.length
+    ? input.systems
+    : (Object.keys(RELATED_SYSTEMS) as RelatedSystemId[]);
+  const systems = ids.map((id) => projectRelatedSystem(id, lens));
+  return {
+    lens,
+    systems,
+    sharedPattern:
+      "Across these systems, category collapse is the common failure: valid signature, green status, or agent narration is not authority, effect, or outcome. Most require durable fencing before consequence and retain uncertainty rather than inventing success.",
+    tctUnique:
+      "TCT uniquely states Cognitive Serializability (TCT-S) vs Effect-Compatible Admission (TCT-C), typed content vs selection tokens, DepCovered discharge, Mechanisms A–D through sealed durability, and a lock-point serializability theorem for guard-first PostgreSQL admission.",
+    compositionRule:
+      "Compose rather than collapse: EMILIA/PoE/Sophia strengthen portable evidence and effect boundaries; Proof-or-Stop/GATE/VALP/ASI Lean strengthen lifecycle claim admission; none replaces TCT’s typed dependency + lock-point theorems unless their contract implements the complete TCT predicates.",
+    caution:
+      "Comparisons are design-review summaries of published drafts/papers; they are not interoperability claims or endorsements of deployment maturity.",
+  };
+}

@@ -14,6 +14,7 @@ Helps design and review agentic mutation contracts: TCT-S vs TCT-C, dependency c
 | `recommend_mechanism` | Mechanism A/B/C/D (or reject) |
 | `simulate_admission` | Admit_S / Admit_C from scenario flags |
 | `list_core_histories` | RQ1 Table 1 core histories |
+| `compare_related_work` | TCT vs EMILIA / Proof-or-Stop / PoE / GATE / Sophia / VALP / Architects of Intent / Algebraic Governed Execution / ASI Lean |
 
 ## Develop
 

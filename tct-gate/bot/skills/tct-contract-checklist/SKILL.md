@@ -1,8 +1,6 @@
 ---
 name: tct-contract-checklist
-description: >-
-  Walk a sealed cognitive transaction through the TCT lifecycle checklist:
-  capture, resolve/seal, guard-first admit, mechanisms A–D, receipt, belief gate.
+description: Walk a sealed cognitive transaction through the TCT lifecycle checklist — capture, resolve/seal, guard-first admit, mechanisms A–D, receipt, belief gate.
 ---
 
 # TCT contract checklist
