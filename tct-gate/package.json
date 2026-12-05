@@ -5,7 +5,9 @@
   "description": "TCT Gate: Cognitive Serializability domain assistant (TCT-S / TCT-C)",
   "scripts": {
     "check": "tsc --noEmit",
-    "dev": "agent-sdk dev"
+    "dev": "agent-sdk dev",
+    "proof": "node scripts/proof-tools.mjs",
+    "eval:list": "agent-sdk eval --dir . --list --json"
   },
   "dependencies": {
     "@grok/agent-sdk": "^0.7.7",

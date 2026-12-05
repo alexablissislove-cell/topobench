@@ -1,8 +1,6 @@
 ---
 name: tct-contract-checklist
-description: >-
-  Walk a sealed cognitive transaction through the TCT lifecycle checklist:
-  capture, resolve/seal, guard-first admit, mechanisms A–D, receipt, belief gate.
+description: Walk a sealed cognitive transaction through the TCT lifecycle checklist — capture, resolve/seal, guard-first admit, mechanisms A–D, receipt, belief gate.
 ---
 
 # TCT contract checklist
@@ -41,10 +39,12 @@ Use this when the user wants to review whether an agentic mutation path can meet
 - [ ] Effect + receipt + grant-finalization outbox reach `d_i` in sealed `D_X` atomically.
 - [ ] Idempotent finalize Reserved → Consumed.
 - [ ] Belief activation only after durable receipt (no premature `ΔB`).
+- [ ] COMPLETE⁺ / StrongSealComplete: SealDigestOK⁺ (canonical \(h_i\), mediator \(\zeta\)), WitnessedDepOK, AuthorizedExact⁺, TemporalOK⁺ on \([s,d]\), SemanticOK⁺ with `sameq(P_0,P_1)`, CurrentOKAll, ReceiptOK — not weak SealOK alone.
 
 ## Tool follow-ups
 
 - Gaps in dependency discharge → `check_dep_covered`.
 - Fence choice → `recommend_mechanism`.
 - Scenario verdict → `simulate_admission`.
+- COMPLETE⁺ law / scenario → `explain_complete_plus` / `simulate_complete_plus`.
 - Anomaly naming → `classify_anomaly`.
